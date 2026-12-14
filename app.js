@@ -806,7 +806,7 @@ app.use('/ext/getsummary', function(req, res) {
                   else
                     difficulty = (isInternal ? lib.format_decimal_string(new Decimal(difficulty['proof-of-stake'].toString()), { minFractionDigits: 2, maxFractionDigits: 8 }) : new Decimal(difficulty['proof-of-stake'].toString()).toString());
                 } else
-                  difficulty = (isInternal ? lib.format_decimal_string(new Decimal(difficulty.toString()), { minFractionDigits: 2, maxFractionDigits: 8 }) : new Decimal(difficulty.toString()).toString());
+                  difficulty = (difficulty == null || difficulty == '' ? '-' : (isInternal ? lib.format_decimal_string(new Decimal(difficulty.toString()), { minFractionDigits: 2, maxFractionDigits: 8 }) : new Decimal(difficulty.toString()).toString()));
 
                 if (hashrate == `${settings.localization.ex_error}: ${settings.localization.check_console}`)
                   hashrate = 0;
@@ -829,10 +829,10 @@ app.use('/ext/getsummary', function(req, res) {
                 let send_data = {
                   difficulty: (difficulty == null || difficulty == '' ? '-' : difficulty),
                   difficultyHybrid: difficultyHybrid,
-                  supply: new Decimal(stats == null || stats.supply == null ? '0' : stats.supply.toString()).toFixed(),
-                  hashrate: new Decimal(hashrate.toString()).toFixed(),
-                  lastPrice: new Decimal(stats == null || stats.last_price == null ? '0' : stats.last_price.toString()).toFixed(),
-                  lastUSDPrice: new Decimal(stats == null || stats.last_usd_price == null ? '0' : stats.last_usd_price.toString()).toFixed(),
+                  supply: new Decimal(stats == null || stats.supply == null || stats.supply == '' ? '0' : stats.supply.toString()).toFixed(),
+                  hashrate: new Decimal(hashrate == null || hashrate == '' || hashrate == '-' ? '0' : hashrate.toString()).toFixed(),
+                  lastPrice: new Decimal(stats == null || stats.last_price == null || stats.last_price == '' ? '0' : stats.last_price.toString()).toFixed(),
+                  lastUSDPrice: new Decimal(stats == null || stats.last_usd_price == null || stats.last_usd_price == '' ? '0' : stats.last_usd_price.toString()).toFixed(),
                   connections: (connections ? connections : '-'),
                   blockcount: (blockcount ? blockcount : '-'),
                   masternodeCountOnline: (masternodestotal && mn_enabled != 0 ? mn_enabled : '-'),
