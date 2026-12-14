@@ -576,7 +576,7 @@ app.use('/ext/getcurrentprice', function(req, res) {
     db.get_stats(settings.coin.name, function (stats) {
       const currency = lib.get_market_currency_code();
 
-      eval('var p_ext = { "last_price_' + currency.toLowerCase() + '": new Decimal(stats.last_price == null || stats.last_price == '' ? '0' : stats.last_price.toString()).toFixed(), "last_price_usd": new Decimal(stats.last_usd_price == null || stats.last_usd_price == '' ? '0' : stats.last_usd_price.toString()).toFixed(), }');
+      eval('var p_ext = { "last_price_' + currency.toLowerCase() + '": new Decimal(stats.last_price == null || stats.last_price == "" ? "0" : stats.last_price.toString()).toFixed(), "last_price_usd": new Decimal(stats.last_usd_price == null || stats.last_usd_price == "" ? "0" : stats.last_usd_price.toString()).toFixed(), }');
       res.send(p_ext);
     });
   } else
@@ -594,12 +594,12 @@ app.use('/ext/getbasicstats', function(req, res) {
       if (settings.api_page.public_apis.rpc.getmasternodecount.enabled == true && settings.api_cmds['getmasternodecount'] != null && settings.api_cmds['getmasternodecount'] != '') {
         // masternode count api is available
         lib.get_masternodecount(function(masternodestotal) {
-          eval('var p_ext = { "block_count": (stats.count ? stats.count : 0), "money_supply": new Decimal(stats.supply == null || stats.supply == '' ? "0" : stats.supply.toString()).toFixed(), "last_price_' + currency.toLowerCase() + '": new Decimal(stats.last_price == null || stats.last_price == '' ? '0' : stats.last_price.toString()).toFixed(), "last_price_usd": new Decimal(stats.last_usd_price == null || stats.last_usd_price == '' ? '0' : stats.last_usd_price.toString()).toFixed(), "masternode_count": (masternodestotal == null ? 0 : masternodestotal.total) }');
+          eval('var p_ext = { "block_count": (stats.count ? stats.count : 0), "money_supply": new Decimal(stats.supply == null || stats.supply == "" ? "0" : stats.supply.toString()).toFixed(), "last_price_' + currency.toLowerCase() + '": new Decimal(stats.last_price == null || stats.last_price == "" ? "0" : stats.last_price.toString()).toFixed(), "last_price_usd": new Decimal(stats.last_usd_price == null || stats.last_usd_price == "" ? "0" : stats.last_usd_price.toString()).toFixed(), "masternode_count": (masternodestotal == null ? 0 : masternodestotal.total) }');
           res.send(p_ext);
         });
       } else {
         // masternode count api is not available
-        eval('var p_ext = { "block_count": (stats.count ? stats.count : 0), "money_supply": new Decimal(stats.supply == null || stats.supply == '' ? "0" : stats.supply.toString()).toFixed(), "last_price_' + currency.toLowerCase() + '": new Decimal(stats.last_price == null || stats.last_price == '' ? '0' : stats.last_price.toString()).toFixed(), "last_price_usd": new Decimal(stats.last_usd_price == null || stats.last_usd_price == '' ? '0' : stats.last_usd_price.toString()).toFixed() }');
+        eval('var p_ext = { "block_count": (stats.count ? stats.count : 0), "money_supply": new Decimal(stats.supply == null || stats.supply == "" ? "0" : stats.supply.toString()).toFixed(), "last_price_' + currency.toLowerCase() + '": new Decimal(stats.last_price == null || stats.last_price == "" ? "0" : stats.last_price.toString()).toFixed(), "last_price_usd": new Decimal(stats.last_usd_price == null || stats.last_usd_price == "" ? "0" : stats.last_usd_price.toString()).toFixed() }');
         res.send(p_ext);
       }
     });
