@@ -1811,7 +1811,7 @@
       //                   Since a falcon address carries the same 20-byte payload as its P2SH output (only the version byte differs), the explorer can convert it locally.
       //                   NOTE: Set to false if the chain contains non-falcon P2SH outputs (e.g. multisig) that must not be relabeled.
       //                   NOTE: Changing this option will require a full reindex of the blockchain data before previously synced P2SH transactions display falcon addresses
-      "reinterpret_p2sh": false,
+      "reinterpret_p2sh": true,
       // address_version: The base58 version bytes used when encoding falcon addresses (hash160 of the strict falcon script)
       "address_version": {
         "mainnet": 95,
