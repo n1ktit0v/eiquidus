@@ -576,7 +576,7 @@ app.use('/ext/getcurrentprice', function(req, res) {
     db.get_stats(settings.coin.name, function (stats) {
       const currency = lib.get_market_currency_code();
 
-      eval('var p_ext = { "last_price_' + currency.toLowerCase() + '": new Decimal(stats.last_price.toString()).toFixed(), "last_price_usd": new Decimal(stats.last_usd_price.toString()).toFixed(), }');
+      eval('var p_ext = { "last_price_' + currency.toLowerCase() + '": new Decimal(stats.last_price == null || stats.last_price == "" ? "0" : stats.last_price.toString()).toFixed(), "last_price_usd": new Decimal(stats.last_usd_price == null || stats.last_usd_price == "" ? "0" : stats.last_usd_price.toString()).toFixed(), }');
       res.send(p_ext);
     });
   } else
@@ -594,12 +594,12 @@ app.use('/ext/getbasicstats', function(req, res) {
       if (settings.api_page.public_apis.rpc.getmasternodecount.enabled == true && settings.api_cmds['getmasternodecount'] != null && settings.api_cmds['getmasternodecount'] != '') {
         // masternode count api is available
         lib.get_masternodecount(function(masternodestotal) {
-          eval('var p_ext = { "block_count": (stats.count ? stats.count : 0), "money_supply": new Decimal(stats.supply == null ? "0" : stats.supply.toString()).toFixed(), "last_price_' + currency.toLowerCase() + '": new Decimal(stats.last_price.toString()).toFixed(), "last_price_usd": new Decimal(stats.last_usd_price.toString()).toFixed(), "masternode_count": (masternodestotal == null ? 0 : masternodestotal.total) }');
+          eval('var p_ext = { "block_count": (stats.count ? stats.count : 0), "money_supply": new Decimal(stats.supply == null || stats.supply == "" ? "0" : stats.supply.toString()).toFixed(), "last_price_' + currency.toLowerCase() + '": new Decimal(stats.last_price == null || stats.last_price == "" ? "0" : stats.last_price.toString()).toFixed(), "last_price_usd": new Decimal(stats.last_usd_price == null || stats.last_usd_price == "" ? "0" : stats.last_usd_price.toString()).toFixed(), "masternode_count": (masternodestotal == null ? 0 : masternodestotal.total) }');
           res.send(p_ext);
         });
       } else {
         // masternode count api is not available
-        eval('var p_ext = { "block_count": (stats.count ? stats.count : 0), "money_supply": new Decimal(stats.supply == null ? "0" : stats.supply.toString()).toFixed(), "last_price_' + currency.toLowerCase() + '": new Decimal(stats.last_price.toString()).toFixed(), "last_price_usd": new Decimal(stats.last_usd_price.toString()).toFixed() }');
+        eval('var p_ext = { "block_count": (stats.count ? stats.count : 0), "money_supply": new Decimal(stats.supply == null || stats.supply == "" ? "0" : stats.supply.toString()).toFixed(), "last_price_' + currency.toLowerCase() + '": new Decimal(stats.last_price == null || stats.last_price == "" ? "0" : stats.last_price.toString()).toFixed(), "last_price_usd": new Decimal(stats.last_usd_price == null || stats.last_usd_price == "" ? "0" : stats.last_usd_price.toString()).toFixed() }');
         res.send(p_ext);
       }
     });
@@ -682,6 +682,9 @@ app.use('/ext/getaddresstxs/:address/:start/:length', function(req, res) {
     else
       req.params.min  = (req.params.min * 100000000);
 
+    // match all known encodings of the address (e.g. P2SH and falcon forms)
+    var addr_aliases = lib.address_aliases(req.params.address);
+
     db.get_address_txs_ajax(req.params.address, req.params.start, req.params.length, function(txs, count) {
       let data = [];
 
@@ -692,12 +695,12 @@ app.use('/ext/getaddresstxs/:address/:start/:length', function(req, res) {
           let vin = new Decimal('0');
 
           txs[i].vout.forEach(function(r) {
-            if (r.addresses == req.params.address)
+            if (addr_aliases.indexOf(r.addresses) > -1)
               out = out.add(new Decimal(r.amount.toString()));
           });
 
           txs[i].vin.forEach(function(s) {
-            if (s.addresses == req.params.address)
+            if (addr_aliases.indexOf(s.addresses) > -1)
               vin = vin.add(new Decimal(s.amount.toString()));
           });
 
@@ -806,7 +809,7 @@ app.use('/ext/getsummary', function(req, res) {
                   else
                     difficulty = (isInternal ? lib.format_decimal_string(new Decimal(difficulty['proof-of-stake'].toString()), { minFractionDigits: 2, maxFractionDigits: 8 }) : new Decimal(difficulty['proof-of-stake'].toString()).toString());
                 } else
-                  difficulty = (isInternal ? lib.format_decimal_string(new Decimal(difficulty.toString()), { minFractionDigits: 2, maxFractionDigits: 8 }) : new Decimal(difficulty.toString()).toString());
+                  difficulty = (difficulty == null || difficulty == '' ? '-' : (isInternal ? lib.format_decimal_string(new Decimal(difficulty.toString()), { minFractionDigits: 2, maxFractionDigits: 8 }) : new Decimal(difficulty.toString()).toString()));
 
                 if (hashrate == `${settings.localization.ex_error}: ${settings.localization.check_console}`)
                   hashrate = 0;
@@ -829,10 +832,10 @@ app.use('/ext/getsummary', function(req, res) {
                 let send_data = {
                   difficulty: (difficulty == null || difficulty == '' ? '-' : difficulty),
                   difficultyHybrid: difficultyHybrid,
-                  supply: new Decimal(stats == null || stats.supply == null ? '0' : stats.supply.toString()).toFixed(),
-                  hashrate: new Decimal(hashrate.toString()).toFixed(),
-                  lastPrice: new Decimal(stats == null || stats.last_price == null ? '0' : stats.last_price.toString()).toFixed(),
-                  lastUSDPrice: new Decimal(stats == null || stats.last_usd_price == null ? '0' : stats.last_usd_price.toString()).toFixed(),
+                  supply: new Decimal(stats == null || stats.supply == null || stats.supply == '' ? '0' : stats.supply.toString()).toFixed(),
+                  hashrate: new Decimal(hashrate == null || hashrate == '' || hashrate == '-' ? '0' : hashrate.toString()).toFixed(),
+                  lastPrice: new Decimal(stats == null || stats.last_price == null || stats.last_price == '' ? '0' : stats.last_price.toString()).toFixed(),
+                  lastUSDPrice: new Decimal(stats == null || stats.last_usd_price == null || stats.last_usd_price == '' ? '0' : stats.last_usd_price.toString()).toFixed(),
                   connections: (connections ? connections : '-'),
                   blockcount: (blockcount ? blockcount : '-'),
                   masternodeCountOnline: (masternodestotal && mn_enabled != 0 ? mn_enabled : '-'),
@@ -844,8 +847,8 @@ app.use('/ext/getsummary', function(req, res) {
                   send_data.usdMarketcap = lib.format_decimal_string(new Decimal(new Decimal(send_data.lastUSDPrice.toString()).toFixed(8)).mul(send_data.supply), { minFractionDigits: 2, maxFractionDigits: 8 });
                   send_data.lastPrice = lib.format_decimal_string(new Decimal(send_data.lastPrice.toString()), { minFractionDigits: 2, maxFractionDigits: 8 });
                   send_data.lastUSDPrice = lib.format_decimal_string(new Decimal(send_data.lastUSDPrice.toString()), { minFractionDigits: 2, maxFractionDigits: 8 });
-                  send_data.supply = lib.format_decimal_string(new Decimal(new Decimal(send_data.supply.toString()).toFixed(0)), { minFractionDigits: 0, maxFractionDigits: 0 });
-                  send_data.hashrate = lib.format_decimal_string(new Decimal(hashrate.toString()), { minFractionDigits: 2, maxFractionDigits: 8 });
+                  send_data.supply = lib.format_decimal_string(new Decimal(new Decimal(send_data.supply.toString()).toFixed(8)), { minFractionDigits: 8, maxFractionDigits: 8 });
+                  send_data.hashrate = lib.format_decimal_string(new Decimal(send_data.hashrate.toString()), { minFractionDigits: 2, maxFractionDigits: 8 });
                 }
 
                 res.send(send_data);
